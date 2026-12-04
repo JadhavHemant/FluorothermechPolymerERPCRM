@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import PrivateRoute from "../PrivateRoute/PrivateRoute";
 import AdminRoute from "../PrivateRoute/AdminRoute";
 import UserRoute from "../PrivateRoute/UserRoute";
+import { TrainingTourProvider } from "../../context/TrainingTourContext";
 
 // ── Layout / Auth ─────────────────────────────────────────────────────────────
 const Navigation       = lazy(() => import("../AdminSite/NavigationBar/NavigationBar"));
@@ -132,15 +133,17 @@ const PurchaseRequisitions = lazy(() => import("../../features/inventory/pages/P
 const TeamsChatPage  = lazy(() => import("../AdminSite/Chat/TeamsChatPage"));
 
 const RouteLoader = () => (
-  <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
-    Loading...
+  <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg-primary)] text-sm font-medium text-[var(--text-secondary)]">
+    <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--border-color)] border-t-[var(--color-primary)]" />
+    <span className="animate-pulse tracking-wide">Loading workspace...</span>
   </div>
 );
 
 const MainRouting = () => {
   return (
     <Router>
-      <Suspense fallback={<RouteLoader />}>
+      <TrainingTourProvider>
+        <Suspense fallback={<RouteLoader />}>
         <Routes>
           {/* ── Public ─────────────────────────────────────────────────── */}
           <Route path="/login" element={<LoginCommon />}>
@@ -293,7 +296,8 @@ const MainRouting = () => {
 
           <Route path="*" element={<LoginPage />} />
         </Routes>
-      </Suspense>
+        </Suspense>
+      </TrainingTourProvider>
     </Router>
   );
 };

@@ -226,6 +226,32 @@ const UsersPage = () => {
   // cache of { [userId]: { crm, erp } } so badges render immediately
   const [moduleCache, setModuleCache]           = useState({});
 
+  // ── Client Subscription & PDF state (non-SuperAdmin users only) ──────────
+  const [subModalOpen, setSubModalOpen]         = useState(false);
+  const [subTargetUser, setSubTargetUser]       = useState(null);
+  const [subLoading, setSubLoading]             = useState(false);
+  const [subSaving, setSubSaving]               = useState(false);
+  const [subDownloading, setSubDownloading]     = useState(false);
+  const [subSending, setSubSending]             = useState(false);
+  const [subHasExisting, setSubHasExisting]     = useState(false);
+  const [subForm, setSubForm]                   = useState({
+    subscriptionNumber: "",
+    planCode: "Professional",
+    planName: "Professional CRM + ERP",
+    billingCycle: "Monthly",
+    price: "2499",
+    currency: "INR",
+    modules: { crm: true, erp: true },
+    startDate: new Date().toISOString().split("T")[0],
+    endDate: "",
+    status: "Active",
+    notes: "",
+    recipientEmail: "",
+    customMessage: "",
+    lastSentToEmail: "",
+    lastSentAt: "",
+  });
+
   // Get logged-in user info from cookies
   useEffect(() => {
     try {
@@ -320,6 +346,193 @@ const UsersPage = () => {
   /** Returns the display flags for a user row — from cache first, then role defaults */
   const getModuleBadges = (user) =>
     moduleCache[user.id] ?? readCache(user.id) ?? getRoleDefaults(user.roleId);
+
+  const isSuperAdminRow = (user) => {
+    if (!user) return false;
+    if (Number(user.roleId) === 1) return true;
+    const rName = String(getRoleName(user.roleId) || "").toLowerCase().replace(/[\s_-]+/g, "");
+    return rName === "superadmin";
+  };
+
+  const SUBSCRIPTION_PRESETS = {
+    Basic: { planName: "Basic Starter Plan", price: "999", modules: { crm: true, erp: false } },
+    Professional: { planName: "Professional CRM + ERP", price: "2499", modules: { crm: true, erp: true } },
+    Enterprise: { planName: "Enterprise Full Suite", price: "4999", modules: { crm: true, erp: true } },
+    Custom: { planName: "Custom Client Plan", price: "0", modules: { crm: true, erp: true } },
+  };
+
+  const openSubscriptionModal = async (user) => {
+    if (isSuperAdminRow(user)) {
+      toast.error("Subscriptions are not applied to Super Admin users.");
+      return;
+    }
+    setSubTargetUser(user);
+    setSubModalOpen(true);
+    setSubLoading(true);
+    setSubHasExisting(false);
+    const today = new Date().toISOString().split("T")[0];
+    const nextMonth = new Date();
+    nextMonth.setMonth(nextMonth.getMonth() + 1);
+    const defaultEnd = nextMonth.toISOString().split("T")[0];
+    const currentFlags = getModuleBadges(user);
+
+    setSubForm({
+      subscriptionNumber: "",
+      planCode: "Professional",
+      planName: "Professional CRM + ERP",
+      billingCycle: "Monthly",
+      price: "2499",
+      currency: "INR",
+      modules: { crm: Boolean(currentFlags.crm), erp: Boolean(currentFlags.erp) },
+      startDate: today,
+      endDate: defaultEnd,
+      status: "Active",
+      notes: "",
+      recipientEmail: user.email || "",
+      customMessage: "",
+      lastSentToEmail: "",
+      lastSentAt: "",
+    });
+
+    try {
+      const res = await axiosInstance.get(API.SUBSCRIPTIONS.GET(user.id));
+      const existing = res.data?.data;
+      if (existing) {
+        setSubHasExisting(true);
+        setSubForm({
+          subscriptionNumber: existing.SubscriptionNumber || "",
+          planCode: existing.PlanCode || "Professional",
+          planName: existing.PlanName || "Professional CRM + ERP",
+          billingCycle: existing.BillingCycle || "Monthly",
+          price: String(existing.Price ?? "0"),
+          currency: existing.Currency || "INR",
+          modules: {
+            crm: Boolean(existing.Modules?.crm),
+            erp: Boolean(existing.Modules?.erp),
+          },
+          startDate: existing.StartDate ? String(existing.StartDate).split("T")[0] : today,
+          endDate: existing.EndDate ? String(existing.EndDate).split("T")[0] : defaultEnd,
+          status: existing.Status || "Active",
+          notes: existing.Notes || "",
+          recipientEmail: user.email || "",
+          customMessage: "",
+          lastSentToEmail: existing.LastSentToEmail || "",
+          lastSentAt: existing.LastSentAt || "",
+        });
+      }
+    } catch (error) {
+      if (error.response?.status === 400) {
+        toast.error(error.response?.data?.message || "Super Admin cannot have a subscription");
+        setSubModalOpen(false);
+      }
+    } finally {
+      setSubLoading(false);
+    }
+  };
+
+  const handlePlanPresetChange = (planCode) => {
+    const preset = SUBSCRIPTION_PRESETS[planCode] || SUBSCRIPTION_PRESETS.Custom;
+    setSubForm((prev) => ({
+      ...prev,
+      planCode,
+      planName: preset.planName,
+      price: preset.price,
+      modules: { ...preset.modules },
+    }));
+  };
+
+  const handleApplySubscription = async (e) => {
+    e.preventDefault();
+    if (!subTargetUser) return;
+    setSubSaving(true);
+    try {
+      const res = await axiosInstance.post(API.SUBSCRIPTIONS.ASSIGN, {
+        userId: subTargetUser.id,
+        planCode: subForm.planCode,
+        planName: subForm.planName,
+        billingCycle: subForm.billingCycle,
+        price: Number(subForm.price || 0),
+        currency: subForm.currency,
+        modules: subForm.modules,
+        startDate: subForm.startDate,
+        endDate: subForm.endDate,
+        status: subForm.status,
+        notes: subForm.notes,
+      });
+      const saved = res.data?.data;
+      setSubHasExisting(true);
+      if (saved?.SubscriptionNumber) {
+        setSubForm((prev) => ({ ...prev, subscriptionNumber: saved.SubscriptionNumber }));
+      }
+      const syncedFlags =
+        subForm.status === "Active" ? subForm.modules : { crm: false, erp: false };
+      setModuleCache((prev) => ({ ...prev, [subTargetUser.id]: { ...syncedFlags } }));
+      try {
+        localStorage.setItem(`uma:${subTargetUser.id}`, JSON.stringify(syncedFlags));
+      } catch {
+        // ignore storage error
+      }
+      toast.success(res.data?.message || "Subscription applied successfully");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to apply subscription");
+    } finally {
+      setSubSaving(false);
+    }
+  };
+
+  const handleDownloadSubscriptionPdf = async () => {
+    if (!subTargetUser) return;
+    setSubDownloading(true);
+    try {
+      const res = await axiosInstance.get(API.SUBSCRIPTIONS.PDF(subTargetUser.id), {
+        responseType: "blob",
+      });
+      const blob = new Blob([res.data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `${subForm.subscriptionNumber || `subscription-${subTargetUser.id}`}.pdf`
+      );
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toast.success("Subscription PDF downloaded");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Apply subscription first before downloading PDF");
+    } finally {
+      setSubDownloading(false);
+    }
+  };
+
+  const handleSendSubscriptionPdf = async () => {
+    if (!subTargetUser) return;
+    const recipient = String(subForm.recipientEmail || "").trim();
+    if (!recipient) {
+      toast.error("Please enter the client user email address");
+      return;
+    }
+    setSubSending(true);
+    try {
+      const res = await axiosInstance.post(API.SUBSCRIPTIONS.SEND_PDF(subTargetUser.id), {
+        recipientEmail: recipient,
+        customMessage: subForm.customMessage,
+      });
+      const updated = res.data?.data;
+      setSubForm((prev) => ({
+        ...prev,
+        lastSentToEmail: updated?.LastSentToEmail || recipient,
+        lastSentAt: updated?.LastSentAt || new Date().toISOString(),
+      }));
+      toast.success(res.data?.message || `Subscription PDF sent to ${recipient}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to send subscription PDF");
+    } finally {
+      setSubSending(false);
+    }
+  };
 
   const fetchUsers = async () => {
     try {
@@ -868,7 +1081,7 @@ const UsersPage = () => {
                         >
                           Edit
                         </button>
-                        {isAdminOrSuperAdmin && Number(user.roleId) !== 1 && (
+                        {isAdminOrSuperAdmin && !isSuperAdminRow(user) ? (
                           <>
                             <Link
                               to={`/Admin/HR/Roles?tab=users&userId=${user.id}`}
@@ -882,8 +1095,19 @@ const UsersPage = () => {
                             >
                               Modules
                             </button>
+                            <button
+                              onClick={() => openSubscriptionModal(user)}
+                              className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                              title="Apply subscription & create/send PDF (non-SuperAdmin users)"
+                            >
+                              Subscription & PDF
+                            </button>
                           </>
-                        )}
+                        ) : isSuperAdminRow(user) ? (
+                          <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                            Super Admin (Exempt)
+                          </span>
+                        ) : null}
                       </div>
                     </td>
                   </tr>
@@ -1130,6 +1354,290 @@ const UsersPage = () => {
               </div>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════
+          CLIENT SUBSCRIPTION & PDF MODAL — Non-SuperAdmin users only
+          ══════════════════════════════════════════════════════════════════ */}
+      {subModalOpen && subTargetUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-[var(--card-background)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] px-6 py-4">
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                  Client User Subscription & PDF
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  {subTargetUser.name} ({subTargetUser.email}) · Role: {getRoleName(subTargetUser.roleId)}
+                  {subForm.subscriptionNumber ? ` · ${subForm.subscriptionNumber}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSubModalOpen(false)}
+                className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--sidebar-hover-bg)]"
+              >
+                ✕
+              </button>
+            </div>
+
+            {subLoading ? (
+              <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
+                Loading subscription details...
+              </div>
+            ) : (
+              <form onSubmit={handleApplySubscription} className="overflow-y-auto px-6 py-5 space-y-4">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 dark:text-amber-300">
+                  Applies to client &amp; non-SuperAdmin users only. Applying a subscription automatically syncs this user&apos;s CRM/ERP module access and enables PDF export &amp; email delivery.
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                      Plan Preset
+                    </label>
+                    <select
+                      value={subForm.planCode}
+                      onChange={(e) => handlePlanPresetChange(e.target.value)}
+                      className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                    >
+                      <option value="Basic">Basic (CRM Only)</option>
+                      <option value="Professional">Professional (CRM + ERP)</option>
+                      <option value="Enterprise">Enterprise (Full Suite)</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                      Plan Name
+                    </label>
+                    <input
+                      type="text"
+                      value={subForm.planName}
+                      onChange={(e) => setSubForm((p) => ({ ...p, planName: e.target.value }))}
+                      required
+                      className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                      Billing Cycle
+                    </label>
+                    <select
+                      value={subForm.billingCycle}
+                      onChange={(e) => setSubForm((p) => ({ ...p, billingCycle: e.target.value }))}
+                      className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                    >
+                      <option value="Monthly">Monthly</option>
+                      <option value="Yearly">Yearly</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                        Currency
+                      </label>
+                      <select
+                        value={subForm.currency}
+                        onChange={(e) => setSubForm((p) => ({ ...p, currency: e.target.value }))}
+                        className="w-full rounded-lg border border-[var(--border-color)] px-2 py-2 text-sm"
+                      >
+                        <option value="INR">INR</option>
+                        <option value="USD">USD</option>
+                      </select>
+                    </div>
+                    <div className="col-span-2">
+                      <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                        Price
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={subForm.price}
+                        onChange={(e) => setSubForm((p) => ({ ...p, price: e.target.value }))}
+                        className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                      Start Date
+                    </label>
+                    <input
+                      type="date"
+                      value={subForm.startDate}
+                      onChange={(e) => setSubForm((p) => ({ ...p, startDate: e.target.value }))}
+                      required
+                      className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      value={subForm.endDate}
+                      onChange={(e) => setSubForm((p) => ({ ...p, endDate: e.target.value }))}
+                      className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                      Subscription Status
+                    </label>
+                    <select
+                      value={subForm.status}
+                      onChange={(e) => setSubForm((p) => ({ ...p, status: e.target.value }))}
+                      className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                    >
+                      <option value="Active">Active</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Expired">Expired</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </div>
+
+                  <div className="flex items-end gap-4 pb-1">
+                    <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={subForm.modules.crm}
+                        onChange={(e) =>
+                          setSubForm((p) => ({
+                            ...p,
+                            modules: { ...p.modules, crm: e.target.checked },
+                          }))
+                        }
+                      />
+                      <span>Include CRM</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={subForm.modules.erp}
+                        onChange={(e) =>
+                          setSubForm((p) => ({
+                            ...p,
+                            modules: { ...p.modules, erp: e.target.checked },
+                          }))
+                        }
+                      />
+                      <span>Include ERP</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                    Notes / Terms
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={subForm.notes}
+                    onChange={(e) => setSubForm((p) => ({ ...p, notes: e.target.value }))}
+                    placeholder="Optional billing or client terms..."
+                    className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                  />
+                </div>
+
+                {/* Send PDF Section */}
+                <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+                      PDF Creation & Client Delivery
+                    </p>
+                    {subForm.lastSentAt && (
+                      <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                        Last sent to {subForm.lastSentToEmail} ({new Date(subForm.lastSentAt).toLocaleDateString()})
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                        Client Recipient Email
+                      </label>
+                      <input
+                        type="email"
+                        value={subForm.recipientEmail}
+                        onChange={(e) =>
+                          setSubForm((p) => ({ ...p, recipientEmail: e.target.value }))
+                        }
+                        placeholder="client@company.com"
+                        className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]">
+                        Email Note (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={subForm.customMessage}
+                        onChange={(e) =>
+                          setSubForm((p) => ({ ...p, customMessage: e.target.value }))
+                        }
+                        placeholder="Please find your active plan PDF..."
+                        className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleDownloadSubscriptionPdf}
+                        disabled={!subHasExisting || subDownloading}
+                        className="rounded-lg border border-blue-500/40 bg-blue-500/10 px-3.5 py-2 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 disabled:opacity-50 cursor-pointer"
+                      >
+                        {subDownloading ? "Generating PDF..." : "Download Subscription PDF"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSendSubscriptionPdf}
+                        disabled={!subHasExisting || subSending}
+                        className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-50 cursor-pointer"
+                      >
+                        {subSending ? "Sending PDF..." : "Send PDF to Client"}
+                      </button>
+                    </div>
+                    {!subHasExisting && (
+                      <span className="text-[11px] text-[var(--text-secondary)]">
+                        Click &quot;Apply Subscription&quot; first to enable PDF actions.
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-color)]">
+                  <button
+                    type="button"
+                    onClick={() => setSubModalOpen(false)}
+                    className="rounded-lg border border-[var(--border-color)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--sidebar-hover-bg)]"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={subSaving}
+                    className="btn-brand-primary rounded-lg px-4 py-2 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer"
+                  >
+                    {subSaving ? "Applying..." : "Apply Subscription"}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

@@ -5,6 +5,7 @@ import {
   MenuItems,
 } from "@headlessui/react";
 import {
+  AcademicCapIcon,
   Bars3Icon,
   ChatBubbleLeftRightIcon,
   ChartBarIcon,
@@ -19,6 +20,9 @@ import {
 } from "@heroicons/react/24/outline";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { useTrainingTour } from "../../context/TrainingTourContext";
+import ScreenGuideBar from "../Training/ScreenGuideBar";
 import LogoutButton from "../AdminSite/LogoutButton/LogoutButton";
 import { getSessionUser } from "../../utils/sessionUser";
 import { resolveAssetUrl } from "../../utils/assetUrl";
@@ -37,6 +41,7 @@ const UserPortalLayout = () => {
   const user = getSessionUser();
   const { can } = usePermission();
   const location = useLocation();
+  const { openTrainingHub } = useTrainingTour();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [openDropdown, setOpenDropdown] = useState("CRM");
@@ -83,6 +88,7 @@ const UserPortalLayout = () => {
   return (
     <div className="flex h-screen w-full overflow-hidden">
       <aside
+        data-tour="sidebar-nav"
         className={classNames(
           "hidden sm:flex sm:flex-col bg-[var(--sidebar-bg)] text-[var(--sidebar-text)] transition-all duration-300 ease-in-out flex-shrink-0 border-r border-[var(--sidebar-divider)]",
           isSidebarExpanded ? "w-64" : "w-20"
@@ -98,6 +104,7 @@ const UserPortalLayout = () => {
                 <p className="text-[11px] text-[var(--text-secondary)]">CRM-only workspace</p>
               </div>
               <button
+                data-tour="sidebar-collapse-btn"
                 onClick={toggleSidebar}
                 className="text-[var(--sidebar-icon)] hover:text-[var(--sidebar-text)] p-1 rounded hover:bg-[var(--sidebar-hover-bg)] transition"
                 title="Collapse sidebar"
@@ -107,6 +114,7 @@ const UserPortalLayout = () => {
             </>
           ) : (
             <button
+              data-tour="sidebar-collapse-btn"
               onClick={toggleSidebar}
               className="text-[var(--sidebar-icon)] hover:text-[var(--sidebar-text)] p-1 rounded hover:bg-[var(--sidebar-hover-bg)] transition mx-auto"
               title="Expand sidebar"
@@ -146,24 +154,32 @@ const UserPortalLayout = () => {
                   )}
                 </button>
 
-                {openDropdown === item.name && isSidebarExpanded && (
-                  <div className="ml-11 mt-1 space-y-1">
-                    {item.children.map((subItem) => (
-                      <Link
-                        key={subItem.href}
-                        to={subItem.href}
-                        className={classNames(
-                          location.pathname === subItem.href
-                            ? "bg-orange-500 text-white"
-                            : "text-[var(--text-secondary)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-text)]",
-                          "block px-3 py-2 rounded-lg text-sm transition-all"
-                        )}
-                      >
-                        {subItem.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {openDropdown === item.name && isSidebarExpanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      className="ml-11 mt-1 space-y-1 overflow-hidden"
+                    >
+                      {item.children.map((subItem) => (
+                        <Link
+                          key={subItem.href}
+                          to={subItem.href}
+                          className={classNames(
+                            location.pathname === subItem.href
+                              ? "bg-orange-500 text-white"
+                              : "text-[var(--text-secondary)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-text)]",
+                            "block px-3 py-2 rounded-lg text-sm transition-all"
+                          )}
+                        >
+                          {subItem.name}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
               <Link
@@ -184,8 +200,21 @@ const UserPortalLayout = () => {
           )}
         </nav>
 
-        <div className="border-t border-[var(--sidebar-divider)] p-3 flex-shrink-0">
-          <Menu as="div" className="relative">
+        <div className="border-t border-[var(--sidebar-divider)] p-3 flex-shrink-0 space-y-2">
+          <button
+            type="button"
+            data-tour="sidebar-training-btn"
+            onClick={openTrainingHub}
+            className={classNames(
+              "flex items-center w-full rounded-lg border border-blue-500/25 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 px-3 py-2 text-xs font-semibold transition cursor-pointer",
+              isSidebarExpanded ? "gap-2.5 justify-start" : "justify-center"
+            )}
+            title="Training Guide & Interactive Tours"
+          >
+            <AcademicCapIcon className="h-5 w-5 flex-shrink-0" />
+            {isSidebarExpanded && <span>Training Guide</span>}
+          </button>
+          <Menu as="div" className="relative" data-tour="user-profile-menu">
             <MenuButton
               className={classNames(
                 "flex items-center w-full rounded-lg hover:bg-[var(--sidebar-hover-bg)] p-2 transition",
@@ -283,77 +312,118 @@ const UserPortalLayout = () => {
       </div>
 
       <main className="flex-1 min-w-0 w-full min-h-screen overflow-y-auto overflow-x-hidden bg-[var(--bg-primary)] pt-16 sm:pt-0">
-        <Outlet />
+        <ScreenGuideBar />
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="min-h-full"
+        >
+          <Outlet />
+        </motion.div>
       </main>
 
-      {isMobileOpen && (
-        <div className="fixed inset-0 z-40 sm:hidden" onClick={() => setIsMobileOpen(false)}>
-          <div className="absolute inset-0 bg-black/50" />
-          <div
-            className="absolute top-16 left-0 w-72 h-[calc(100vh-4rem)] bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-divider)] shadow-xl overflow-y-auto"
-            onClick={(event) => event.stopPropagation()}
+      <AnimatePresence>
+        {isMobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 sm:hidden"
+            onClick={() => setIsMobileOpen(false)}
           >
-            <nav className="p-4 space-y-1">
-              {navigation.map((item) =>
-                item.children ? (
-                  <div key={item.name}>
-                    <button
-                      onClick={() => handleDropdownToggle(item.name)}
-                      className="flex items-center justify-between w-full px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-[var(--sidebar-hover-bg)] text-[var(--sidebar-text)]"
-                    >
-                      <div className="flex items-center gap-3">
-                        <item.icon className="h-5 w-5 text-[var(--sidebar-icon)]" />
-                        <span>{item.name}</span>
-                      </div>
-                      <ChevronDownIcon
-                        className={classNames(
-                          "h-4 w-4 transition-transform",
-                          openDropdown === item.name ? "rotate-180" : ""
-                        )}
-                      />
-                    </button>
+            <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px]" />
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+              className="absolute top-16 left-0 w-72 h-[calc(100vh-4rem)] bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-divider)] shadow-xl overflow-y-auto"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <nav className="p-4 space-y-1">
+                {navigation.map((item) =>
+                  item.children ? (
+                    <div key={item.name}>
+                      <button
+                        onClick={() => handleDropdownToggle(item.name)}
+                        className="flex items-center justify-between w-full px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-[var(--sidebar-hover-bg)] text-[var(--sidebar-text)]"
+                      >
+                        <div className="flex items-center gap-3">
+                          <item.icon className="h-5 w-5 text-[var(--sidebar-icon)]" />
+                          <span>{item.name}</span>
+                        </div>
+                        <ChevronDownIcon
+                          className={classNames(
+                            "h-4 w-4 transition-transform",
+                            openDropdown === item.name ? "rotate-180" : ""
+                          )}
+                        />
+                      </button>
 
-                    {openDropdown === item.name && (
-                      <div className="ml-11 mt-1 space-y-1">
-                        {item.children.map((subItem) => (
-                          <Link
-                            key={subItem.href}
-                            to={subItem.href}
-                            onClick={() => setIsMobileOpen(false)}
-                            className={classNames(
-                              location.pathname === subItem.href
-                                ? "bg-orange-500 text-white"
-                                : "text-[var(--text-secondary)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-text)]",
-                              "block px-3 py-2 rounded-lg text-sm"
-                            )}
+                      <AnimatePresence initial={false}>
+                        {openDropdown === item.name && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                            className="ml-11 mt-1 space-y-1 overflow-hidden"
                           >
-                            {subItem.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setIsMobileOpen(false)}
-                    className={classNames(
-                      location.pathname === item.to
-                        ? "bg-orange-500 text-white"
-                        : "text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover-bg)]",
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium"
-                    )}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    <span>{item.label}</span>
-                  </Link>
-                )
-              )}
-            </nav>
-          </div>
-        </div>
-      )}
+                            {item.children.map((subItem) => (
+                              <Link
+                                key={subItem.href}
+                                to={subItem.href}
+                                onClick={() => setIsMobileOpen(false)}
+                                className={classNames(
+                                  location.pathname === subItem.href
+                                    ? "bg-orange-500 text-white"
+                                    : "text-[var(--text-secondary)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-text)]",
+                                  "block px-3 py-2 rounded-lg text-sm"
+                                )}
+                              >
+                                {subItem.name}
+                              </Link>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  ) : (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setIsMobileOpen(false)}
+                      className={classNames(
+                        location.pathname === item.to
+                          ? "bg-orange-500 text-white"
+                          : "text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover-bg)]",
+                        "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium"
+                      )}
+                    >
+                      <item.icon className="h-5 w-5" />
+                      <span>{item.label}</span>
+                    </Link>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileOpen(false);
+                    openTrainingHub();
+                  }}
+                  className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-semibold text-blue-500 bg-blue-500/10 hover:bg-blue-500/20 mt-2"
+                >
+                  <AcademicCapIcon className="h-5 w-5" />
+                  <span>Training Guide</span>
+                </button>
+              </nav>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

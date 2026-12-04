@@ -886,6 +886,15 @@ export const USER_PERMISSIONS = {
     RESET: (userId) => `${API_BASE_URL}/users/${userId}/permissions`,
 };
 
+// ==================== CLIENT USER SUBSCRIPTIONS & PDF ====================
+export const SUBSCRIPTIONS = {
+    LIST:     `${API_BASE_URL}/subscriptions`,
+    ASSIGN:   `${API_BASE_URL}/subscriptions/assign`,
+    GET:      (userId) => `${API_BASE_URL}/subscriptions/${userId}`,
+    PDF:      (userId) => `${API_BASE_URL}/subscriptions/${userId}/pdf`,
+    SEND_PDF: (userId) => `${API_BASE_URL}/subscriptions/${userId}/send-pdf`,
+};
+
 // ==================== WMS (Warehouse Management System) ====================
 export const WMS = {
     // Cycle Counts

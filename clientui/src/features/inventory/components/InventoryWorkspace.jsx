@@ -5,6 +5,8 @@ import SmartSelect from "../../../Components/AdminSite/utils/SmartSelect";
 import toast, { Toaster } from "react-hot-toast";
 import TitleBar from "../../../Components/TitleBar";
 import { usePermission } from "../../../utils/permissions";
+import { AcademicCapIcon } from "@heroicons/react/24/outline";
+import { useTrainingTour } from "../../../context/TrainingTourContext";
 import {
   confirmDiscardChanges,
   focusFirstInvalidField,
@@ -51,6 +53,7 @@ const InventoryWorkspace = ({
   const limit = 20;
   const location = useLocation();
   const { can } = usePermission();
+  const { startCurrentPageGuide } = useTrainingTour();
 
   const resolveInventoryPermKey = () => {
     const p = location.pathname.toLowerCase();
@@ -270,8 +273,8 @@ const InventoryWorkspace = ({
     <div className="w-full p-3 sm:p-4">
       <Toaster position="top-right" />
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <div data-tour="workspace-header">
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             {Icon && <Icon className="h-6 w-6 text-orange-500" />}
             {title}
@@ -284,7 +287,23 @@ const InventoryWorkspace = ({
             </p>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 items-center">
+          <button
+            type="button"
+            data-tour="workspace-guide-btn"
+            onClick={() =>
+              startCurrentPageGuide({
+                title,
+                description,
+                noteKey: invPermKey,
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs font-semibold text-blue-500 hover:bg-blue-500/20 transition cursor-pointer"
+            title={`Interactive guide for ${title}`}
+          >
+            <AcademicCapIcon className="h-4 w-4" />
+            Guide
+          </button>
           {selectedItems.length > 0 && canDelete && (
             <button
               onClick={handleBulkDelete}
@@ -295,6 +314,7 @@ const InventoryWorkspace = ({
           )}
           {canCreate && (
             <button
+              data-tour="workspace-add"
               onClick={openCreateForm}
               className="btn-brand-primary text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition"
             >
@@ -305,8 +325,9 @@ const InventoryWorkspace = ({
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-4 mb-4 flex gap-4 flex-wrap">
+      <div className="bg-white rounded-lg shadow p-4 mb-4 flex gap-4 flex-wrap" data-tour="workspace-filters">
         <input
+          data-tour="workspace-search"
           type="text"
           placeholder="Search..."
           value={search}
@@ -328,7 +349,7 @@ const InventoryWorkspace = ({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg shadow overflow-hidden" data-tour="workspace-table">
         {loading ? (
           <div className="p-8 text-center text-gray-500">Loading...</div>
         ) : data.length === 0 ? (

@@ -125,6 +125,7 @@ const URL_TO_MODULE = [
   { pattern: '/api/field-permissions', module: 'roles' },
   { pattern: '/api/record-permissions', module: 'roles' },
   { pattern: '/api/users', module: 'users' },
+  { pattern: '/api/subscriptions', module: 'users' },
   { pattern: '/api/profile', module: 'users' },
   { pattern: '/api/company', module: 'company' },
   { pattern: '/api/roles', module: 'roles' },

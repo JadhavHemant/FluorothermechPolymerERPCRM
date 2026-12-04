@@ -8,6 +8,7 @@ import  MainRouting  from './Components/MainRouting/MainRouting'
 import { Toaster } from 'react-hot-toast'
 // Import GlobalMessageListener for handling real-time chat messages
 import GlobalMessageListener from './Components/chat/GlobalMessageListener'
+import { MotionConfig } from 'framer-motion'
 import { Moon, Sun } from 'lucide-react'
 
 /**
@@ -71,7 +72,7 @@ function App() {
   }, [])
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <button
         type="button"
         className="erp-theme-toggle"
@@ -100,7 +101,7 @@ function App() {
       <GlobalMessageListener />
       {/* Main routing component that handles all application navigation */}
       <MainRouting/>
-    </>
+    </MotionConfig>
   )
 }
 

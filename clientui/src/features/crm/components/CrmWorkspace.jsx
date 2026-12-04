@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import toast, { Toaster } from "react-hot-toast";
 import {
+  AcademicCapIcon,
   ArrowPathIcon,
   EyeIcon,
   ExclamationTriangleIcon,
@@ -14,6 +15,7 @@ import {
   ViewColumnsIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { useTrainingTour } from "../../../context/TrainingTourContext";
 import { getUserFromToken } from "../../../Components/AdminSite/utils/tokenUtils";
 import { getSessionUser } from "../../../utils/sessionUser";
 import { usePortalAccess } from "../../../utils/portalAccess";
@@ -267,6 +269,7 @@ const CrmWorkspace = ({
   const { can } = usePermission();
   const location = useLocation();
   const navigate = useNavigate();
+  const { startCurrentPageGuide } = useTrainingTour();
   const isSuperAdmin = useMemo(() => isCurrentUserSuperAdmin(), []);
   const sessionUser = useMemo(() => getSessionUser() || {}, []);
   const sessionCompanyId = useMemo(
@@ -1839,7 +1842,7 @@ const CrmWorkspace = ({
           <div className="relative flex flex-col min-w-0 break-words w-full mb-4 shadow-lg rounded-lg bg-[var(--card-background)] border border-[var(--border-color)]">
             <div className="rounded-t bg-[var(--card-background)] mb-0 px-6 py-6 border-b border-[var(--border-color)]">
               <div className="text-center flex flex-col md:flex-row justify-between items-center gap-4">
-                <div className="text-left">
+                <div className="text-left" data-tour="workspace-header">
                   <p className="text-sm text-amber-500 font-semibold uppercase tracking-widest">CRM</p>
                   <h6 className="text-[var(--text-primary)] text-2xl font-bold">{title}</h6>
                   <p className="text-sm text-[var(--text-secondary)]">{description}</p>
@@ -1849,6 +1852,28 @@ const CrmWorkspace = ({
                   <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
                     {pagination.total} Total
                   </span>
+                  <button
+                    type="button"
+                    data-tour="workspace-guide-btn"
+                    onClick={() =>
+                      startCurrentPageGuide({
+                        title,
+                        description,
+                        noteKey: location.pathname.toLowerCase().includes("lead")
+                          ? "leads"
+                          : location.pathname.toLowerCase().includes("opportunit")
+                          ? "opportunities"
+                          : location.pathname.toLowerCase().includes("invoice")
+                          ? "invoices"
+                          : "",
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs font-semibold text-blue-500 hover:bg-blue-500/20 transition cursor-pointer"
+                    title={`Interactive guide for ${title}`}
+                  >
+                    <AcademicCapIcon className="h-4 w-4" />
+                    Guide
+                  </button>
                   {supportsKanban && (
                     <div className="inline-flex rounded-lg border border-gray-200 bg-gray-100 p-0.5">
                       <button
@@ -1883,6 +1908,7 @@ const CrmWorkspace = ({
                   </button>
                   {canCreateRecords && (
                     <button
+                      data-tour="workspace-add"
                       onClick={openCreateModal}
                       className="btn-brand-primary text-white font-semibold text-xs px-4 py-2.5 rounded-lg flex items-center gap-2 transition"
                     >
@@ -1966,7 +1992,7 @@ const CrmWorkspace = ({
                   </div>
                 </div>
               )}
-              <div className="grid grid-cols-1 gap-4 mb-4 md:grid-cols-3 xl:grid-cols-6">
+              <div className="grid grid-cols-1 gap-4 mb-4 md:grid-cols-3 xl:grid-cols-6" data-tour="workspace-filters">
                 {effectiveFilters.map((filter) => {
                   const options = filter.loadOptions ? filterOptions[filter.name] || [] : filter.options || [];
                   return (
@@ -2020,13 +2046,13 @@ const CrmWorkspace = ({
                 </button>
               </div>
 
-              <div className="relative">
+              <div className="relative" data-tour="workspace-search">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                   <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
                 </div>
                 <input
                   type="text"
-                  className="border-0 px-3 py-3 pl-10 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full"
+                  className="border-0 py-3 pl-10 pr-10 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full"
                   placeholder={searchPlaceholder}
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
@@ -2042,7 +2068,7 @@ const CrmWorkspace = ({
               </div>
 
               <div className="mt-4 flex justify-end">
-                <div className="relative">
+                <div className="relative" data-tour="workspace-search">
                   <button
                     type="button"
                     onClick={() => setShowColumnPicker((prev) => !prev)}
@@ -2205,7 +2231,7 @@ const CrmWorkspace = ({
               )}
             </div>
 
-            <div className="hidden md:block w-full overflow-x-auto">
+            <div className="hidden md:block w-full overflow-x-auto" data-tour="workspace-table">
               <table className="items-center w-full bg-transparent border-collapse">
                 <thead>
                   <tr>

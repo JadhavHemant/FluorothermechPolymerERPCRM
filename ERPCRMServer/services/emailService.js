@@ -116,7 +116,7 @@ const emailTemplates = {
  * @param {string} options.html - Custom HTML (for custom template)
  * @returns {Promise<Object>}
  */
-const sendEmail = async ({ to, template, data = {}, subject, html }) => {
+const sendEmail = async ({ to, template, data = {}, subject, html, attachments = [] }) => {
   try {
     if (!to) {
       throw new Error("Recipient email is required");
@@ -144,6 +144,14 @@ const sendEmail = async ({ to, template, data = {}, subject, html }) => {
         subject: emailSubject,
         html: emailHtml,
       };
+      if (Array.isArray(attachments) && attachments.length > 0) {
+        msg.attachments = attachments.map((att) => ({
+          content: Buffer.isBuffer(att.content) ? att.content.toString('base64') : att.content,
+          filename: att.filename || 'attachment.pdf',
+          type: att.contentType || 'application/pdf',
+          disposition: 'attachment',
+        }));
+      }
       await sgMail.send(msg);
       return { success: true, provider: 'sendgrid' };
     }
@@ -158,10 +166,21 @@ const sendEmail = async ({ to, template, data = {}, subject, html }) => {
     console.log(`\n📧 Email (${EMAIL_PROVIDER}):`);
     console.log(`   To: ${to}`);
     console.log(`   Subject: ${emailSubject}`);
+    if (Array.isArray(attachments) && attachments.length > 0) {
+      console.log(
+        `   Attachments: ${attachments.map((a) => `${a.filename} (${a.content?.length || 0} bytes)`).join(', ')}`
+      );
+    }
     console.log(`   Body: ${emailHtml.substring(0, 200)}...\n`);
 
     // In development, we still want to mock success
-    return { success: true, provider: 'console', to, subject: emailSubject };
+    return {
+      success: true,
+      provider: 'console',
+      to,
+      subject: emailSubject,
+      attachmentCount: Array.isArray(attachments) ? attachments.length : 0,
+    };
   } catch (error) {
     console.error("Error sending email:", error);
     return { success: false, error: error.message };

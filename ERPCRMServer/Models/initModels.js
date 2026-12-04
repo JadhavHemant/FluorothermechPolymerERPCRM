@@ -84,6 +84,7 @@ const { createNotificationPreferencesTable } = require('./System/NotificationPre
 const { createAuditEventsTable } = require('./System/AuditEvents');
 const { createTeamsChatTables } = require('./System/TeamsChat');
 const { createInboundEmailRoutingTables } = require('./System/InboundEmailRouting');
+const { UserSubscriptions } = require('./Users/UserSubscriptions');
 const { QualityControl, QualityControlItems } = require('./InventoryManagement/QualityControl');
 const { StockValuation } = require('./InventoryManagement/StockValuation');
 const { CostingMethod } = require('./InventoryManagement/CostingMethod');
@@ -201,6 +202,7 @@ const initModels = async () => {
   await createAuditEventsTable();
   await createTeamsChatTables();
   await createInboundEmailRoutingTables();
+  await UserSubscriptions();
   await QualityControl();
   await QualityControlItems();
   await StockValuation();

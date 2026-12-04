@@ -201,10 +201,11 @@ html, body {
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   box-shadow: var(--card-shadow);
-  transition: box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
 }
 
 .content-card:hover {
+  transform: translateY(-2px);
   box-shadow: var(--card-shadow-hover);
   border-color: var(--color-border-strong);
 }
@@ -216,6 +217,7 @@ html, body {
   color: var(--kpi-text-light);
   border-radius: 0.75rem;
   padding: 1.5rem;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
 }
 
 .kpi-card-blue {
@@ -223,6 +225,7 @@ html, body {
   color: var(--kpi-text-light);
   border-radius: 0.75rem;
   padding: 1.5rem;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
 }
 
 .kpi-card-green {
@@ -230,6 +233,7 @@ html, body {
   color: var(--kpi-text-light);
   border-radius: 0.75rem;
   padding: 1.5rem;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
 }
 
 .kpi-card-amber {
@@ -237,6 +241,15 @@ html, body {
   color: var(--kpi-text-light);
   border-radius: 0.75rem;
   padding: 1.5rem;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+}
+
+.kpi-card-dark:hover,
+.kpi-card-blue:hover,
+.kpi-card-green:hover,
+.kpi-card-amber:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
 }
 
 /* ===== BUTTONS ===== */
@@ -375,12 +388,17 @@ tbody tr:hover {
 
 /* ===== INPUTS ===== */
 
+@layer base {
+  input, select, textarea {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
 input, select, textarea {
   background: var(--input-background);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
   border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem;
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
@@ -711,6 +729,7 @@ th {
   padding: 1.5rem;
   max-width: 80rem;
   margin: 0 auto;
+  animation: erpPageEnter 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ws-card {
@@ -719,6 +738,7 @@ th {
   border-radius: 0.75rem;
   box-shadow: var(--card-shadow);
   padding: 1.5rem;
+  transition: box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .ws-header {
@@ -838,6 +858,7 @@ th {
   justify-content: center;
   background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(2px);
+  animation: erpModalBackdropIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ws-modal {
@@ -852,6 +873,7 @@ th {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  animation: erpModalPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ws-modal-body {
@@ -1342,6 +1364,63 @@ th {
   max-width: 100%;
   min-height: 100%;
   padding: 0.75rem 1rem;
+  animation: erpPageEnter 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes erpPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes erpRowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Global subtle animations across tables, modals, buttons, and floating theme toggle */
+tbody tr {
+  animation: erpRowFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:not(:disabled):active,
+.ws-btn:not(:disabled):active,
+.btn-primary:active,
+.btn-success:active,
+.btn-danger:active,
+.btn-outline:active {
+  transform: scale(0.98);
+}
+
+.erp-theme-toggle {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), filter 200ms ease;
+}
+
+.erp-theme-toggle:hover {
+  transform: scale(1.06);
+}
+
+.erp-theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.fixed.inset-0.z-50 {
+  animation: erpModalBackdropIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fixed.inset-0.z-50 > div {
+  animation: erpModalPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (min-width: 640px) {
@@ -1358,6 +1437,80 @@ th {
 
 .erp-table-wrap > table {
   width: 100%;
+}
+
+/* ==========================================================================
+   Driver.js Interactive Training Popover Theme (Light & Dark)
+   ========================================================================== */
+.driver-popover.erp-driver-popover {
+  background-color: var(--card-background);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow-lg);
+  padding: 16px 18px;
+  max-width: 340px;
+}
+
+.driver-popover.erp-driver-popover .driver-popover-title {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.driver-popover.erp-driver-popover .driver-popover-description {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.driver-popover.erp-driver-popover .driver-popover-progress-text {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.driver-popover.erp-driver-popover .driver-popover-close-btn {
+  color: var(--text-secondary);
+}
+
+.driver-popover.erp-driver-popover .driver-popover-close-btn:hover {
+  color: var(--text-primary);
+}
+
+.driver-popover.erp-driver-popover .driver-popover-footer button {
+  text-shadow: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.driver-popover.erp-driver-popover .driver-popover-next-btn {
+  background: var(--color-primary);
+  color: #ffffff;
+  border: 1px solid var(--color-primary);
+}
+
+.driver-popover.erp-driver-popover .driver-popover-prev-btn {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.driver-popover.erp-driver-popover .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: var(--card-background);
+}
+.driver-popover.erp-driver-popover .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: var(--card-background);
+}
+.driver-popover.erp-driver-popover .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: var(--card-background);
+}
+.driver-popover.erp-driver-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: var(--card-background);
 }
 
 @media (prefers-reduced-motion: reduce) {

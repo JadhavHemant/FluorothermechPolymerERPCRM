@@ -48,6 +48,7 @@ const { loginLimiter, strictLimiter } = require('./config/rateLimiter');
 const companiesRoutes = require('./routes/Company/companiesRoutes');
 const userTypeRoutes = require('./routes/User/userTypeRoutes');
 const roleRoutes = require('./routes/User/roleRoutes');
+const subscriptionRoutes = require('./routes/User/subscriptionRoutes');
 const auditLogRoutes = require('./routes/User/auditLogRoutes');
 const advancedAuditRoutes = require('./routes/Inventory/advancedAudit/advancedAudit.routes');
 const inventoryRoutes = require('./routes/Inventory/inventoryIndex');
@@ -376,6 +377,7 @@ app.use('/api/token', authLimiter, refreshToken);
 app.use('/api/company', companiesRoutes);
 app.use('/api/usertypes', userTypeRoutes);
 app.use('/api/roles', roleRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/audit-logs', advancedAuditRoutes);
 app.use('/api/audit-logs', auditLogRoutes);
 
