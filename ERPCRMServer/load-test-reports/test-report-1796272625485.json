@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-12-03T04:37:05.483Z",
+  "type": "unit",
+  "baseUrl": "http://localhost:5351",
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "passRate": "100.0"
+  },
+  "details": [
+    {
+      "name": "Empty registration returns error",
+      "status": "PASS",
+      "details": "Status: 400, Msg: Email is required"
+    },
+    {
+      "name": "Product validation works",
+      "status": "PASS",
+      "details": "Status: 401"
+    },
+    {
+      "name": "Auth middleware blocks unauthenticated requests",
+      "status": "PASS",
+      "details": "Got status 401"
+    },
+    {
+      "name": "Health endpoint responds",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "name": "Health reports OK",
+      "status": "PASS",
+      "details": ""
+    }
+  ]
+}

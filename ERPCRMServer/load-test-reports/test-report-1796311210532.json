@@ -1,0 +1,104 @@
+{
+  "timestamp": "2026-12-03T15:20:10.531Z",
+  "type": "all",
+  "baseUrl": "http://localhost:5351",
+  "summary": {
+    "total": 19,
+    "passed": 13,
+    "failed": 6,
+    "skipped": 0,
+    "passRate": "68.4"
+  },
+  "details": [
+    {
+      "name": "Empty registration returns error",
+      "status": "PASS",
+      "details": "Status: 400, Msg: Email is required"
+    },
+    {
+      "name": "Product validation works",
+      "status": "PASS",
+      "details": "Status: 401"
+    },
+    {
+      "name": "Auth middleware blocks unauthenticated requests",
+      "status": "PASS",
+      "details": "Got status 401"
+    },
+    {
+      "name": "Health endpoint responds",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "name": "Health reports OK",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Suite: integration",
+      "status": "ERROR",
+      "details": "Request failed with status code 400"
+    },
+    {
+      "name": "CRM Sales Stages",
+      "status": "FAIL",
+      "details": "Request failed with status code 401"
+    },
+    {
+      "name": "CRM Industries",
+      "status": "FAIL",
+      "details": "Request failed with status code 401"
+    },
+    {
+      "name": "CRM Task Types",
+      "status": "FAIL",
+      "details": "Request failed with status code 401"
+    },
+    {
+      "name": "Company settings - endpoint exists",
+      "status": "PASS",
+      "details": "Request failed with status code 401"
+    },
+    {
+      "name": "Notifications API - endpoint exists",
+      "status": "PASS",
+      "details": "Request failed with status code 401"
+    },
+    {
+      "name": "[Perf] Health endpoint under 500ms",
+      "status": "PASS",
+      "details": "Took: 5ms"
+    },
+    {
+      "name": "Concurrent requests (5x)",
+      "status": "PASS",
+      "details": "All succeeded: true, Duration: 53ms"
+    },
+    {
+      "name": "SQL injection handled gracefully",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "XSS payload handled",
+      "status": "PASS",
+      "details": "Request failed with status code 401"
+    },
+    {
+      "name": "Rate limiting test completed (no crash)",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Load test: 20/20 requests succeeded",
+      "status": "PASS",
+      "details": "Total time: 87ms"
+    },
+    {
+      "name": "Suite: nonfunctional",
+      "status": "ERROR",
+      "details": "Request failed with status code 401"
+    }
+  ]
+}

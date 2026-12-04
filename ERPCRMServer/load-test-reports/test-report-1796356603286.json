@@ -1,0 +1,279 @@
+{
+  "timestamp": "2026-12-04T03:56:43.286Z",
+  "type": "all",
+  "baseUrl": "http://localhost:5351",
+  "summary": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0,
+    "passRate": "100.0"
+  },
+  "details": [
+    {
+      "name": "Empty registration returns error",
+      "status": "PASS",
+      "details": "Status: 400, Msg: Email is required"
+    },
+    {
+      "name": "Product validation works",
+      "status": "PASS",
+      "details": "Status: 401"
+    },
+    {
+      "name": "Auth middleware blocks unauthenticated requests",
+      "status": "PASS",
+      "details": "Got status 401"
+    },
+    {
+      "name": "Health endpoint responds",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "name": "Health reports OK",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Login returns access token",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Login returns user data",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product created successfully",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Products list returns data",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product retrieval by ID works",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Supplier created successfully",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Customer created successfully",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Purchase order created",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Sales order created",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Stock movements API responds",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Dashboard API responds",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Suppliers list API works",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product categories API works",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Brands API works",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "CRM Sales Stages API works",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "CRM Industries API works",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "CRM Task Types API works",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Company settings API",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "name": "Notifications API - endpoint exists",
+      "status": "PASS",
+      "details": "Request failed with status code 404"
+    },
+    {
+      "name": "[Perf] Health endpoint under 500ms",
+      "status": "PASS",
+      "details": "Took: 4ms"
+    },
+    {
+      "name": "[Perf] Products list endpoint under 2000ms",
+      "status": "PASS",
+      "details": "Took: 12ms"
+    },
+    {
+      "name": "[Perf] Suppliers list endpoint under 2000ms",
+      "status": "PASS",
+      "details": "Took: 7ms"
+    },
+    {
+      "name": "[Perf] Dashboard endpoint under 3000ms",
+      "status": "PASS",
+      "details": "Took: 25ms"
+    },
+    {
+      "name": "Concurrent requests (5x)",
+      "status": "PASS",
+      "details": "All succeeded: true, Duration: 17ms"
+    },
+    {
+      "name": "SQL injection payload handled without crash",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "XSS payload accepted (sanitization expected on display)",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Rate limiting test completed (no crash)",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Load test: 20/20 requests succeeded",
+      "status": "PASS",
+      "details": "Total time: 89ms"
+    },
+    {
+      "name": "Product 479 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 479 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 478 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 478 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 411 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 411 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 410 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 410 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 409 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 409 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 408 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 408 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 407 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 407 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 406 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 406 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 26 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 26 has code",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 19 has name",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Product 19 has code",
+      "status": "PASS",
+      "details": ""
+    }
+  ]
+}

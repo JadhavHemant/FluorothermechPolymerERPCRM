@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- HTML5 document declaration -->
+<html lang="en">
+  <head>
+    <!-- Set character encoding to UTF-8 for proper text rendering -->
+    <meta charset="UTF-8" />
+    <!-- Favicon link - currently empty, can be updated with actual icon path -->
+    <link rel="icon" type="image/svg+xml" href="" />
+    <!-- Viewport meta tag for responsive design on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Apply saved theme before first paint to prevent theme flicker -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('erp-theme');
+          if (theme !== 'dark' && theme !== 'light') {
+            theme = 'light';
+            localStorage.setItem('erp-theme', 'light');
+          }
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Page title displayed in browser tab -->
+    <title>LOGO</title>
+  </head>
+  <body>
+    <!-- Root div where React application will be mounted -->
+    <div id="root"></div>
+    <!-- Script tag to load the React application entry point -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
